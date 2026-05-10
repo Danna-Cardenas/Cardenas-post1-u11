@@ -17,6 +17,10 @@ Eliminar code smells tipo Bloater aplicando Extract Method, Extract Class y Valu
 | Code Smells | X | X |
 | TDR | X | X |
 
+## Resultado esperado
+- CC de `procesarPedido` entre 1 y 2.
+- Reduccion notable de Code Smells respecto al analisis inicial.
+
 ## Tecnicas aplicadas
 - Value Object: `DatosCliente` y `Direccion` para eliminar Primitive Obsession.
 - Extract Method: separar validacion, calculo, descuento y persistencia.
