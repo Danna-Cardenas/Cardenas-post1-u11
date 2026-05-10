@@ -1,54 +1,45 @@
 package com.universidad.refactoringu11.service;
 
+import com.universidad.refactoringu11.domain.CodigoDescuento;
+import com.universidad.refactoringu11.domain.DatosCliente;
+import com.universidad.refactoringu11.domain.LineaPedido;
 import com.universidad.refactoringu11.domain.Pedido;
-import com.universidad.refactoringu11.domain.Producto;
 import com.universidad.refactoringu11.repository.PedidoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class PedidoService {
+    private final PedidoRepository repo;
+    private final NotificacionService notificacion;
 
-    @Autowired  // Code Smell: inyeccion en campo
-    private PedidoRepository repo;
+    public PedidoService(PedidoRepository repo, NotificacionService notificacion) {
+        this.repo = repo;
+        this.notificacion = notificacion;
+    }
 
-    // Long Method: valida, calcula, notifica y persiste en un solo metodo
-    public String procesarPedido(Long clienteId, String clienteNombre,
-                                 String clienteEmail, String clienteTelefono,
-                                 String clienteDireccion, String clienteCiudad,
-                                 String clienteCodigoPostal, List<Long> productosIds,
-                                 List<Integer> cantidades, String metodoPago,
-                                 boolean esUrgente, String codigoDescuento) {
+    public String procesarPedido(DatosCliente cliente, LineaPedido[] lineas,
+                                 String metodoPago, boolean esUrgente,
+                                 CodigoDescuento descuento) {
+        double total = calcularTotal(lineas);
+        double totalConDescuento = aplicarDescuento(total, descuento);
+        notificacion.notificarPedido(cliente, esUrgente);
+        return persistirPedido(cliente, totalConDescuento);
+    }
 
-        // Validacion del cliente
-        if (clienteId == null || clienteNombre == null
-                || clienteNombre.isBlank() || clienteEmail == null
-                || !clienteEmail.contains("@")) {
-            return "ERROR_CLIENTE";
-        }
-
-        // Calculo de total
+    private double calcularTotal(LineaPedido[] lineas) {
         double total = 0;
-        for (int i = 0; i < productosIds.size(); i++) {
-            Producto p = repo.findProductoById(productosIds.get(i));
-            if (p == null) return "ERROR_PRODUCTO";
-
-            total += p.getPrecio() * cantidades.get(i);
+        for (LineaPedido linea : lineas) {
+            total += linea.getPrecioUnitario() * linea.getCantidad();
         }
+        return total;
+    }
 
-        // Descuento
-        if (codigoDescuento != null && codigoDescuento.equals("VIP10")) {
-            total = total * 0.90;
-        } else if (codigoDescuento != null && codigoDescuento.equals("NEW20")) {
-            total = total * 0.80;
-        }
+    private double aplicarDescuento(double total, CodigoDescuento descuento) {
+        return descuento != null ? total * (1 - descuento.getPorcentaje()) : total;
+    }
 
-        // Notificacion
-        System.out.println("Enviando email a: " + clienteEmail);
-        System.out.println("Pedido urgente: " + esUrgente);
-        Pedido pedido = new Pedido(clienteId, clienteNombre, total);
+    private String persistirPedido(DatosCliente cliente, double total) {
+        Pedido pedido = new Pedido(cliente.getNombre(), total);
         return "OK_" + repo.save(pedido).getId();
     }
 }
