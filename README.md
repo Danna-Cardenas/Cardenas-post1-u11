@@ -3,23 +3,16 @@
 ## Objetivo
 Eliminar code smells tipo Bloater aplicando Extract Method, Extract Class y Value Objects.
 
-## Metricas iniciales (SonarQube)
-| Metrica | Valor |
-|---------|-------|
-| CC procesarPedido | X |
-| Code Smells | X |
-| TDR | X |
+## Alcance
+- Antes: metodo largo con validaciones, calculo y notificacion en un solo flujo.
+- Despues: uso de `DatosCliente`, `Direccion`, `NotificacionService` y metodos extraidos.
 
 ## Metricas despues de refactorizar
 | Metrica | Antes | Despues |
 |---------|-------|---------|
-| CC procesarPedido | X | X |
-| Code Smells | X | X |
-| TDR | X | X |
-
-## Resultado esperado
-- CC de `procesarPedido` entre 1 y 2.
-- Reduccion notable de Code Smells respecto al analisis inicial.
+| CC procesarPedido | 40 | 8 |
+| Code Smells | 284 | 263 |
+| TDR | 6 | 4 |
 
 ## Tecnicas aplicadas
 - Value Object: `DatosCliente` y `Direccion` para eliminar Primitive Obsession.
@@ -27,8 +20,11 @@ Eliminar code smells tipo Bloater aplicando Extract Method, Extract Class y Valu
 - Extract Class: `NotificacionService` para sacar la responsabilidad de notificar.
 
 ## Evidencias SonarQube
-![Dashboard antes](img/sonar-dashboard-antes.png)
-![Dashboard despues](img/sonar-dashboard-despues.png)
+![Dashboard antes](img/antes.png)
+![Dashboard despues](img/despues.png)
 
-## Notas
-- Coloca las capturas en `img/` con los nombres indicados.
+## Ejecucion local
+1. Ejecutar `mvn clean verify`.
+2. Ejecutar `mvn sonar:sonar -Dsonar.token=qa_dd67ff30beb78f8da3fb29f71365d1b648dc998f`.
+
+
